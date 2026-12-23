@@ -1,6 +1,6 @@
 {
   "name": "dsh-wsl-file-open",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Fix native file open (reveal / open with / Open In) for DSH web on WSL",
   "type": "module",
   "main": "./lib/index.js",

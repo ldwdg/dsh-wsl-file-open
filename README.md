@@ -55,6 +55,26 @@ through DSH's documented **profile patch layer**; neither path modifies any DSH 
 replaceable host integrations, so the controller keeps its own path verification, error
 mapping, and wire schema.
 
+## Performance
+
+Measured on the WSL host that motivated this plugin (DSH web under systemd):
+
+| Action | Before | Now |
+|---|---|---|
+| Reveal a drive-letter path | 3.5 s (PowerShell Shell namespace) | **~0.5 s** (`explorer.exe /select,` fast path) |
+| Reveal a UNC path | 3.5 s | ~3 s (Shell namespace, unchanged) |
+| Application list, first call | 1.1–1.3 s | unchanged |
+| Application list, repeat within 5 min | 1.1–1.3 s | **~0 ms** (per-extension cache) |
+| Open with a chosen application, repeat within 10 min | 1.1–1.4 s | ~1.2 s (skips the registry scan) |
+| Default open | PowerShell startup + application start | `explorer.exe <path>` + application start |
+| "Open In…" | ~0.4 s | ~0.4 s |
+
+The fast path passes **two arguments** (`/select,` and the path); the single-argument
+`/select,<path>` spelling is the one that opens the wrong folder for names with spaces.
+Drive-letter paths use the fast path; UNC paths and any failure keep the Shell namespace
+fallback. The application-list and registered-command caches are in memory only and are
+cleared by a service restart.
+
 ## Requirements
 
 - WSL2 with Windows mounted at `/mnt/c` (override with `DSH_WSL_FILE_OPEN_WINDOWS_ROOT`)

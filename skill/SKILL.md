@@ -64,6 +64,12 @@ bash scripts/verify.sh
 tail -n 20 /tmp/dsh-wsl-file-open.log    # which branch ran, which registered command was used
 ```
 
+Reveal uses a two-argument `explorer.exe /select, <path>` fast path for drive-letter
+paths (~0.5 s) and keeps the Shell namespace fallback (UNC paths and failures, ~3 s).
+The application list is cached per extension for 5 minutes, and the registered command
+for a chosen application is cached per application+extension for 10 minutes; both live
+only in the service process and clear on restart.
+
 Host-side checks are in `docs/verification.md`.
 
 ## Troubleshooting
@@ -83,6 +89,13 @@ Editing rules:
   entry and update the patch block**, or restart the service.
 - Do not wrap `openWorkspacePath`: in DSH 0.2 the controller invokes the four fields
   itself, so replacing the fields preserves its path verification and error mapping.
+
+## Performance and caches
+
+- Reveal: drive-letter fast path ≈0.5 s; Shell namespace fallback ≈3 s.
+- Application list: first query ≈1.1–1.3 s, repeat within 5 minutes ≈0 ms.
+- Registered command: cached per application+extension for 10 minutes; a cached launch
+  still spawns PowerShell (≈1.2 s including app handoff). Restart clears both caches.
 
 ## Known limitations
 

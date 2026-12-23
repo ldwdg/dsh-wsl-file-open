@@ -75,8 +75,12 @@ folder, varying only the file name:
 | `纯中文名.docx` | **nothing selected** | selected |
 | `区域 手册 v0.8 (final).docx` | **nothing selected** | **opens the wrong folder** |
 
-Neither argument form is safe by itself; the Shell namespace
-(`Shell.Application` → `NameSpace` → `Document.SelectItem`) is.
+Neither single-argument form is safe by itself. A later measurement showed the **two-argument**
+spelling `explorer.exe /select, <raw path>` (the comma as its own argument) selects
+correctly for ASCII, CJK, spaces, and OneDrive paths; the failing spelling was the single
+`/select,<path>` argument. The plugin uses the two-argument fast path for drive-letter
+paths and keeps the Shell namespace (`Shell.Application` → `NameSpace` →
+`Document.SelectItem`) for UNC paths and as the fallback.
 
 ### Application list
 
