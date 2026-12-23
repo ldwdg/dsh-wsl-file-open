@@ -65,7 +65,7 @@ tail -n 20 /tmp/dsh-wsl-file-open.log    # which branch ran, which registered co
 ```
 
 Reveal uses a two-argument `explorer.exe /select, <path>` fast path for drive-letter
-paths (~0.5 s) and keeps the Shell namespace fallback (UNC paths and failures, ~3 s).
+paths (~0.5 s; verified with spaces, CJK, parentheses, commas, `&`, `#`, apostrophes and `%`) and keeps the Shell namespace fallback (UNC paths and failures, ~3 s).
 The application list is cached per extension for 5 minutes, and the registered command
 for a chosen application is cached per application+extension for 10 minutes; both live
 only in the service process and clear on restart.

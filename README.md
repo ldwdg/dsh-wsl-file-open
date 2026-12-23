@@ -72,8 +72,20 @@ Measured on the WSL host that motivated this plugin (DSH web under systemd):
 The fast path passes **two arguments** (`/select,` and the path); the single-argument
 `/select,<path>` spelling is the one that opens the wrong folder for names with spaces.
 Drive-letter paths use the fast path; UNC paths and any failure keep the Shell namespace
-fallback. The application-list and registered-command caches are in memory only and are
-cleared by a service restart.
+fallback. Verified fast-path names include CJK, spaces, parentheses, commas, `&`, `#`,
+apostrophes and `%`; the OneDrive folder was the test location. The application-list and
+registered-command caches are in memory only and are cleared by a service restart.
+
+Which entry point uses what today:
+
+| Entry point | Mechanism |
+|---|---|
+| Reveal (drive path) | `explorer.exe /select,` — no PowerShell |
+| Reveal (UNC / fallback) | PowerShell Shell namespace (`program.ps1`) |
+| Default open | `explorer.exe <path>` — no PowerShell |
+| "Open In…" (directory) | xdg-open shim → `explorer.exe` — no PowerShell |
+| "Open with…" list | PowerShell Shell-handler enumeration, cached 5 min |
+| "Open with…" chosen app | PowerShell registry scan (cached 10 min) + `Start-Process` |
 
 ## Requirements
 

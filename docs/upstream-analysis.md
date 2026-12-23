@@ -77,7 +77,7 @@ folder, varying only the file name:
 
 Neither single-argument form is safe by itself. A later measurement showed the **two-argument**
 spelling `explorer.exe /select, <raw path>` (the comma as its own argument) selects
-correctly for ASCII, CJK, spaces, and OneDrive paths; the failing spelling was the single
+correctly for ASCII, CJK, spaces, parentheses, commas, `&`, `#`, apostrophes and `%`; the failing spelling was the single
 `/select,<path>` argument. The plugin uses the two-argument fast path for drive-letter
 paths and keeps the Shell namespace (`Shell.Application` → `NameSpace` →
 `Document.SelectItem`) for UNC paths and as the fallback.
