@@ -1,4 +1,4 @@
-# Why upstream fails on WSL (0.2.0-rc.2)
+# Why upstream fails on WSL (0.2.x)
 
 This is a read-only analysis of the installed DSH packages. File paths refer to
 `node_modules/@deepseek-ai/<package>/lib/index.js` inside the DSH installation.
@@ -161,7 +161,7 @@ The installer writes `{"name":"dsh-wsl-file-open","version":"…","private":true
 
 ## Observed reload behaviour
 
-In the tested deployment (DSH 0.2.0-rc.2, systemd user unit), editing
+In the tested deployments (DSH 0.2.0-rc.2 and 0.2.2-rc.5, systemd user unit), editing
 `cordis.patch.yml` did **not** reach the running process: `touch` of the patch and of the
 entry produced no reload, and a runtime marker in the plugin never fired until the
 service was restarted. Treat **restart as required** after installing.

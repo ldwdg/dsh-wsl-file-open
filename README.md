@@ -90,7 +90,7 @@ Which entry point uses what today:
 ## Requirements
 
 - WSL2 with Windows mounted at `/mnt/c` (override with `DSH_WSL_FILE_OPEN_WINDOWS_ROOT`)
-- DSH **0.2.x** (tested on `0.2.0-rc.2`), `dsh web` profile
+- DSH **0.2.x** (tested on `0.2.2-rc.5`), `dsh web` profile
 - Windows PowerShell at the standard location, `explorer.exe` present
 
 ## Install
@@ -196,6 +196,10 @@ systemctl --user restart dsh-web
   ordinary instance properties today; a future DSH release may rename or privatise them.
   The plugin checks each field with `typeof … === 'function'` and simply leaves it alone
   when absent, so a change degrades to upstream behaviour instead of breaking DSH.
+- **DSH 0.3 moved these actions** from `sessionController` to the `desktopFiles` service
+  in `@deepseek-ai/dsh-api-workspace-files` (`session/openWorkspacePath` became
+  `desktopFiles/open`). This package targets 0.2.x; on 0.3 the fields are absent and the
+  shim quietly stays idle — a port is required.
 - `program.ps1` is re-read per call; `impl.mjs` / `index.js` are **cached by URL** — after
   editing them, rename the entry (and update the patch) or restart the service.
 - Selecting a file launches a PowerShell process (≈3–6 s). Reveal is the slow path;

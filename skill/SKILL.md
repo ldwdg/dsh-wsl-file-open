@@ -4,7 +4,7 @@ description: "Use when DSH web (DeepSeek Harness) on WSL cannot hand files or fo
 version: 1.0.0
 metadata:
   tags: [dsh, wsl, explorer, reveal, native-open, profile-patch, file-open]
-  tested-with: dsh 0.2.0-rc.2
+  tested-with: dsh 0.2.2-rc.5
 ---
 
 # dsh-wsl-file-open
@@ -148,10 +148,13 @@ handing the work back:
 
 ## Compatibility
 
-- Tested against DSH `0.2.0-rc.2`. The four fields are treated as replaceable host
+- Tested against DSH `0.2.2-rc.5`. The four fields are treated as replaceable host
   integrations (declared in the SDK's `SessionControllerInternals`), not a public
   extension point. The plugin checks `typeof … === 'function'` per field and leaves a
   missing one alone, degrading to upstream behaviour.
+- DSH 0.3 moved these actions from `sessionController` to the `desktopFiles` service
+  (`@deepseek-ai/dsh-api-workspace-files`); this plugin targets 0.2.x and needs a port
+  for 0.3.
 - Older DSH (0.1.x) exposed a single `openWorkspacePath` seam instead; this plugin does
   not target it.
 - Windows must be mounted at `/mnt/c` unless `DSH_WSL_FILE_OPEN_WINDOWS_ROOT` overrides it.
