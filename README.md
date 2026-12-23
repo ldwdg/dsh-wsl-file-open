@@ -76,6 +76,11 @@ fallback. Verified fast-path names include CJK, spaces, parentheses, commas, `&`
 apostrophes and `%`; the OneDrive folder was the test location. The application-list and
 registered-command caches are in memory only and are cleared by a service restart.
 
+Application-list queries for the **same extension** share one in-flight PowerShell run, so
+several cards that mount together do not each pay the ≈1 s query (measured: 4 concurrent
+`.md` cards went from ≈2.5 s total to ≈1.0 s). Callers that join while it runs receive the
+same list; one caller's abort cancels only its own wait, not the shared query.
+
 Which entry point uses what today:
 
 | Entry point | Mechanism |

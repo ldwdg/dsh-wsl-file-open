@@ -93,7 +93,9 @@ Editing rules:
 ## Performance and caches
 
 - Reveal: drive-letter fast path ≈0.5 s; Shell namespace fallback ≈3 s.
-- Application list: first query ≈1.1–1.3 s, repeat within 5 minutes ≈0 ms.
+- Application list: first query ≈1.1–1.3 s, repeat within 5 minutes ≈0 ms. Concurrent
+  queries for the same extension share one in-flight run (4 simultaneous `.md` cards:
+  ≈2.5 s → ≈1.0 s total); an aborted caller does not cancel the shared query.
 - Registered command: cached per application+extension for 10 minutes; a cached launch
   still spawns PowerShell (≈1.2 s including app handoff). Restart clears both caches.
 
