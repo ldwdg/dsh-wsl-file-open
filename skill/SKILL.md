@@ -1,10 +1,10 @@
 ---
 name: dsh-wsl-file-open
-description: "Use when DSH web (DeepSeek Harness) on WSL cannot hand files or folders to the Windows desktop: clicking a deliverable card shows 打开失败 / Could not open, the explorer opening lands on Documents or does not select the file, the 'Open with…' menu says 无法获取应用列表 / Could not load applications, or the session-header 'Open In…' button fails. Installs/repairs a profile plugin that fixes the four native-open integrations."
-version: 1.0.0
+description: "Use when DSH web (DeepSeek Harness) on WSL cannot hand files or folders to the Windows desktop: clicking a deliverable card shows 打开失败 / Could not open, the explorer opening lands on Documents or does not select the file, the 'Open with…' menu says 无法获取应用列表 / Could not load applications, the preview's show-location control (显示文件位置（默认）) fails, or the session-header 'Open In…' button fails. Installs/repairs a profile plugin that fixes the four native-open integrations."
+version: 2.0.0
 metadata:
   tags: [dsh, wsl, explorer, reveal, native-open, profile-patch, file-open]
-  tested-with: dsh 0.2.2-rc.5
+  tested-with: dsh 0.4.0-rc.1
 ---
 
 # dsh-wsl-file-open
@@ -20,6 +20,7 @@ diagnoses and fixes the four entry points.
 | Explorer opens `Documents` (or the profile) instead of the file | `explorer.exe /select` rejects UNC / CJK paths |
 | Folder opens but the file is not selected | same; upstream hands Explorer a percent-encoded `file://` URI |
 | `无法获取应用列表` / `Could not load applications` | the Linux application query spawns bare `gio` and needs desktop MIME data that WSL lacks |
+| `显示文件位置（默认）` / Show file location (default) fails or opens Documents | the reveal/default-open seam is still the upstream helper (bad PATH / `/select` encoding) |
 | Picking an app hangs or does nothing | Shell COM `IHandler::Invoke(IDataObject)` drops the app's registered arguments |
 | `Open In…` button fails | upstream declares its file manager for Linux as `xdg-open` only |
 
@@ -50,9 +51,10 @@ available, install it the standard way (`dsh plugin --profile web add <spec>`, t
 `dsh-wsl-file-open` to `dsh.profile.bundles`); the vendored installer above is the
 zero-dependency path.
 
-The plugin replaces four `sessionController` host integrations
-(`fileApplications`, `openFileApplication`, `openPath`, `revealPath`). It does not patch
-DSH packages. The vendored manifest must be **named and versioned** (`type: module` included). DSH's
+The plugin replaces four native-open host integrations (`fileApplications`,
+`openFileApplication`, `openPath`, `revealPath`). In DSH 0.3/0.4 they live on the
+`desktopFiles` service in `@deepseek-ai/dsh-api-workspace-files`; in 0.2 on
+`sessionController`. It patches whichever exists and does not patch DSH packages. The vendored manifest must be **named and versioned** (`type: module` included). DSH's
 package inventory accepts that, silently excludes a manifest without `name`, and fails
 every model request with `REQUEST_EXTENSION` for a `name` without `version`.
 
@@ -150,13 +152,13 @@ handing the work back:
 
 ## Compatibility
 
-- Tested against DSH `0.2.2-rc.5`. The four fields are treated as replaceable host
-  integrations (declared in the SDK's `SessionControllerInternals`), not a public
-  extension point. The plugin checks `typeof … === 'function'` per field and leaves a
-  missing one alone, degrading to upstream behaviour.
-- DSH 0.3 moved these actions from `sessionController` to the `desktopFiles` service
-  (`@deepseek-ai/dsh-api-workspace-files`); this plugin targets 0.2.x and needs a port
-  for 0.3.
+- Tested against DSH `0.4.0-rc.1` (`desktopFiles`) and `0.2.2-rc.5` (`sessionController`).
+  The four fields are treated as replaceable host integrations, not a public extension
+  point. The plugin checks `typeof … === 'function'` per field and leaves a missing one
+  alone, degrading to upstream behaviour.
+- The plugin registers a `ctx.inject` child for each service (`desktopFiles`,
+  `sessionController`); the service this DSH version provides is patched, the other stays
+  pending. On 0.4 the `desktopFiles` service is the active one.
 - Older DSH (0.1.x) exposed a single `openWorkspacePath` seam instead; this plugin does
   not target it.
 - Windows must be mounted at `/mnt/c` unless `DSH_WSL_FILE_OPEN_WINDOWS_ROOT` overrides it.

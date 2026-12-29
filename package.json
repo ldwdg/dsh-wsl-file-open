@@ -1,6 +1,6 @@
 {
   "name": "dsh-wsl-file-open",
-  "version": "1.2.0",
+  "version": "2.0.0",
   "description": "Fix native file open (reveal / open with / Open In) for DSH web on WSL",
   "type": "module",
   "main": "./lib/index.js",
@@ -36,6 +36,6 @@
   ],
   "license": "MIT",
   "dependencies": {
-    "@deepseek-ai/dsh-native-command": "^0.2.2-rc.5"
+    "@deepseek-ai/dsh-native-command": "^0.4.0-rc.1"
   }
 }

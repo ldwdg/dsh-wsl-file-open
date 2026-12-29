@@ -38,7 +38,8 @@ Details and code references: [docs/upstream-analysis.md](docs/upstream-analysis.
 wsl-file-open/index.js                       ← package main (re-exports)
         │
         ▼
-wsl-file-open/impl.mjs                       ← overrides four sessionController integrations
+wsl-file-open/impl.mjs                       ← overrides four native-open integrations
+                                               (0.4: desktopFiles, 0.2: sessionController)
     ├─ fileApplications     → absolute-path runner around dsh-native-command
     ├─ openFileApplication  → the app's registered command (registry), not Shell-COM invoke
     ├─ openPath             → absolute-path runner
@@ -51,8 +52,9 @@ wsl-file-open/program.ps1                    ← read from disk on every call (e
 The plugin is a normal DSH package: `package.json` declares `main`/`exports`, and
 `cordis.patch.yml` declares a **bundle patch** so the package can also be installed the
 standard way (see *Alternative: install as a bundle*). The vendored installer mounts it
-through DSH's documented **profile patch layer**; neither path modifies any DSH package. It replaces `sessionController` fields that DSH treats as
-replaceable host integrations, so the controller keeps its own path verification, error
+through DSH's documented **profile patch layer**; neither path modifies any DSH package. It replaces the four native-open fields DSH treats as
+replaceable host integrations — on the `desktopFiles` service in 0.3/0.4 and on
+`sessionController` in 0.2 — so the service keeps its own path verification, error
 mapping, and wire schema.
 
 ## Performance
@@ -95,7 +97,7 @@ Which entry point uses what today:
 ## Requirements
 
 - WSL2 with Windows mounted at `/mnt/c` (override with `DSH_WSL_FILE_OPEN_WINDOWS_ROOT`)
-- DSH **0.2.x** (tested on `0.2.2-rc.5`), `dsh web` profile
+- DSH **0.4.x** (tested on `0.4.0-rc.1`) or **0.2.x** (tested on `0.2.2-rc.5`), `dsh web` profile
 - Windows PowerShell at the standard location, `explorer.exe` present
 
 ## Install
@@ -196,19 +198,22 @@ systemctl --user restart dsh-web
 
 ## Compatibility caveats
 
-- The plugin relies on `sessionController` fields that DSH documents as **internal test
-  seams** (`fileApplications`, `openFileApplication`, `openPath`, `revealPath`). They are
-  ordinary instance properties today; a future DSH release may rename or privatise them.
-  The plugin checks each field with `typeof … === 'function'` and simply leaves it alone
-  when absent, so a change degrades to upstream behaviour instead of breaking DSH.
-- **DSH 0.3 moved these actions** from `sessionController` to the `desktopFiles` service
-  in `@deepseek-ai/dsh-api-workspace-files` (`session/openWorkspacePath` became
-  `desktopFiles/open`). This package targets 0.2.x; on 0.3 the fields are absent and the
-  shim quietly stays idle — a port is required.
+- The plugin relies on host fields DSH documents as **internal test seams**
+  (`fileApplications`, `openFileApplication`, `openPath`, `revealPath`). In 0.2 they live
+  on `sessionController`; in 0.3/0.4 they moved to the `desktopFiles` service in
+  `@deepseek-ai/dsh-api-workspace-files`. They are ordinary instance properties today; a
+  future DSH release may rename or privatise them. The plugin checks each field with
+  `typeof … === 'function'` and simply leaves it alone when absent, so a change degrades
+  to upstream behaviour instead of breaking DSH.
+- Since v2.0 the plugin uses `ctx.inject` for both services and patches whichever this DSH
+  version provides (`desktopFiles` on 0.4, `sessionController` on 0.2). Tested on
+  0.4.0-rc.1 and 0.2.2-rc.5. The declared `@deepseek-ai/dsh-native-command` dependency
+  follows the 0.4 line; on 0.2 use the vendored installer, which resolves the host's own
+  copy.
 - `program.ps1` is re-read per call; `impl.mjs` / `index.js` are **cached by URL** — after
   editing them, rename the entry (and update the patch) or restart the service.
-- Selecting a file launches a PowerShell process (≈3–6 s). Reveal is the slow path;
-  default-open is faster.
+- Reveal uses the `explorer.exe /select,` fast path for drive paths (≈0.5 s); the Shell
+  namespace fallback for UNC paths uses PowerShell (≈3 s).
 
 ## 中文速览
 

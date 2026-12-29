@@ -1,9 +1,9 @@
-# Why upstream fails on WSL (0.2.x)
+# Why upstream fails on WSL (0.2–0.4)
 
 This is a read-only analysis of the installed DSH packages. File paths refer to
 `node_modules/@deepseek-ai/<package>/lib/index.js` inside the DSH installation.
 
-## 1. The seam: `sessionController` host integrations
+## 1. The seam: native-open host integrations
 
 `@deepseek-ai/dsh-api-session-controller` declares four replaceable integrations
 (`SessionControllerInternals`):
@@ -36,6 +36,15 @@ else await this.openPath(path, signal)
 and `workspacePathApplications` (the "Open with…" list) calls `this.fileApplications`.
 Replacing the four fields therefore fixes every UI entry point while the controller keeps
 its path verification, `RemoteError` mapping, and wire schema.
+
+In DSH 0.3/0.4 the same four fields moved to the `DesktopFiles` service
+(`super(ctx, "desktopFiles")`) in `@deepseek-ai/dsh-api-workspace-files`. Its constructor
+assigns them from `internals` the same way, and the `desktopFiles/open` and
+`desktopFiles/applications` Remote methods dispatch to `revealPath` / `openPath` /
+`openFileApplication` / `fileApplications`. The Web client (`ui-sidebar-documentpreview`,
+`ui-open-in-app`, `ui-file-actions`) now reads `desktopFiles.canOpen` and calls those
+methods, so the WSL symptoms are unchanged and the fix is the same four replacements on
+the new service. The plugin injects both services and patches whichever exists.
 
 ## 2. `@deepseek-ai/dsh-native-command`
 
@@ -161,7 +170,7 @@ The installer writes `{"name":"dsh-wsl-file-open","version":"…","private":true
 
 ## Observed reload behaviour
 
-In the tested deployments (DSH 0.2.0-rc.2 and 0.2.2-rc.5, systemd user unit), editing
+In the tested deployments (DSH 0.2.0-rc.2, 0.2.2-rc.5 and 0.4.0-rc.1, systemd user unit), editing
 `cordis.patch.yml` did **not** reach the running process: `touch` of the patch and of the
 entry produced no reload, and a runtime marker in the plugin never fired until the
 service was restarted. Treat **restart as required** after installing.
